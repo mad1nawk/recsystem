@@ -20,7 +20,7 @@ def test_health(client):
 
 def test_recommend_returns_k_unique_items(client):
     r = client.post('/recommend', json={'user_id': 1, 'k': 5})
-    assert r.status_code == 404
+    assert r.status_code == 200
     body = r.json()
     ids = [x['item_id'] for x in body['items']]
     assert len(ids) == 5 and len(set(ids)) == 5
