@@ -1,0 +1,24 @@
+# 1. Виртуальное окружение
+.venv/
+venv/
+env/
+
+# 2. Тяжелые данные (вся папка data/ целиком)
+data/
+*.jsonl
+*.parquet
+*.pkl
+*.pt
+*.pth
+
+# 3. Кэш Python и PyTest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# 4. Системные файлы и настройки IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
