@@ -6,7 +6,6 @@ from .baselines import Base, dense
 
 
 def _keep_top_k_per_row(S, k):
-    # оставляем в каждой строке только k самых больших значений
     S = S.tocsr()
     rows, cols, vals = [], [], []
     for r in range(S.shape[0]):
@@ -23,7 +22,6 @@ def _keep_top_k_per_row(S, k):
 
 class ContentBased(Base):
     def __init__(self, items):
-        # текст альбома: название + бренд + категории + начало описания
         text = (items['title'] + ' ' + items['brand'] + ' ' +
                 items['genres'].str.replace('|', ' ', regex=False) + ' ' + items['description'])
         self.X = normalize(TfidfVectorizer(stop_words='english', max_features=50000).fit_transform(text))
@@ -42,8 +40,8 @@ class ItemKNN(Base):
 
     def fit(self, df, n_users, n_items):
         super().fit(df, n_users, n_items)
-        Rn = normalize(self.R, axis=0)           # столбцы -> единичной длины
-        S = (Rn.T @ Rn).tocsr()                  # косинусная близость items x items
+        Rn = normalize(self.R, axis=0)           
+        S = (Rn.T @ Rn).tocsr()              
         S.setdiag(0)
         S.eliminate_zeros()
         self.S = _keep_top_k_per_row(S, self.k)
@@ -59,8 +57,8 @@ class UserKNN(Base):
 
     def fit(self, df, n_users, n_items):
         super().fit(df, n_users, n_items)
-        Rn = normalize(self.R, axis=1)           # строки -> единичной длины
-        S = (Rn @ Rn.T).tocsr()                  # косинусная близость users x users
+        Rn = normalize(self.R, axis=1)          
+        S = (Rn @ Rn.T).tocsr()                 
         S.setdiag(0)
         S.eliminate_zeros()
         self.S = _keep_top_k_per_row(S, self.k)
@@ -81,7 +79,7 @@ class Hybrid(Base):
         self.fallback, self.min_hist = fallback, min_hist
 
     def fit(self, df, n_users, n_items):
-        super().fit(df, n_users, n_items)        # дочерние модели уже обучены отдельно
+        super().fit(df, n_users, n_items)       
         return self
 
     def score(self, u):
