@@ -134,15 +134,13 @@ class MiniHSTURecommender(Base):
                 X, Y = make_batch(self.seqs, batch_users, self.cfg['max_len'])
                 X, Y = X.to(self.device), Y.to(self.device)
 
-                h = self.net.encode(X)[:, -1, :]  # берем только последний токен: [B, d]
+                h = self.net.encode(X)[:, -1, :] 
                 logits = self.net.item_logits(h)
 
-                # Явное приведение типов и фильтрация
                 valid = Y > 0
                 if valid.sum() == 0:
                     continue
 
-                # Ключевое исправление: .long() для target
                 target = (Y[valid] - 1).long()
                 loss = F.cross_entropy(logits[valid], target)
 
