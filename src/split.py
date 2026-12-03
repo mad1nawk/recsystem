@@ -3,9 +3,9 @@ import pandas as pd
 
 def leave_one_out(ratings):
     r = ratings.sort_values(['u', 'ts', 'i']).copy()
-    r['rank'] = r.groupby('u').cumcount(ascending=False)   # 0 = самое свежее
+    r['rank'] = r.groupby('u').cumcount(ascending=False)  
     n = r.groupby('u')['i'].transform('size')
-    r = r[n >= 3]                                          # нужен train + val + test
+    r = r[n >= 3]                                          
     test = r[r['rank'] == 0][['u', 'i', 'ts']]
     val = r[r['rank'] == 1][['u', 'i', 'ts']]
     train = r[r['rank'] >= 2][['u', 'i', 'rating', 'ts']]
