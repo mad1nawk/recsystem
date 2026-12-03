@@ -1,19 +1,17 @@
 from pathlib import Path
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent      # корень проекта (папка выше src/)
+ROOT = Path(__file__).resolve().parent.parent  
 
 
 def load_dataset(path=None):
-    # читает файлы, которые создал src/prepare_amazon.py
     path = Path(path) if path else ROOT / 'data' / 'amazon_cds'
-    ratings = pd.read_csv(path / 'interactions.csv')                       # user_id, item_id, rating, ts
-    items = pd.read_csv(path / 'items.csv', keep_default_na=False)         # item_id, asin, title, brand, genres, description
+    ratings = pd.read_csv(path / 'interactions.csv')                    
+    items = pd.read_csv(path / 'items.csv', keep_default_na=False)       
     return ratings, items
 
 
 def index_ids(ratings, items):
-    # приводим id к 0..N-1: так удобно строить матрицы и эмбеддинги
     users = sorted(ratings['user_id'].unique())
     item_ids = sorted(ratings['item_id'].unique())
     user2idx = {u: k for k, u in enumerate(users)}
