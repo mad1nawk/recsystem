@@ -11,11 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def read_reviews(path):
-    # потоково читаем .jsonl или .jsonl.gz и храним только user, item, rating, время (текст отзывов не нужен)
     users, items = {}, {}
     u_arr, i_arr, t_arr, r_arr = array('q'), array('q'), array('q'), array('f')
 
-    # Выбираем функцию открытия в зависимости от расширения файла
     opener = gzip.open if str(path).endswith('.gz') else open
 
     with opener(path, 'rt', encoding='utf-8') as f:
@@ -34,14 +32,13 @@ def read_reviews(path):
                        'i': np.frombuffer(i_arr, dtype=np.int64),
                        'ts': np.frombuffer(t_arr, dtype=np.int64),
                        'rating': np.frombuffer(r_arr, dtype=np.float32)})
-    if df['ts'].median() > 1e11:  # время может быть в миллисекундах
+    if df['ts'].median() > 1e11: 
         df['ts'] = df['ts'] // 1000
-    asin_by_idx = list(items.keys())  # индекс -> parent_asin
+    asin_by_idx = list(items.keys())  
     return df, asin_by_idx
 
 
 def k_core(df, k=5):
-    # повторяем, пока у каждого пользователя и у каждого айтема не станет >= k взаимодействий
     while True:
         keep = (df.groupby('u')['i'].transform('size') >= k) & (df.groupby('i')['u'].transform('size') >= k)
         if keep.all():
@@ -51,7 +48,6 @@ def k_core(df, k=5):
 
 def read_meta(path, wanted):
     meta = {}
-    # Выбираем функцию открытия в зависимости от расширения файла
     opener = gzip.open if str(path).endswith('.gz') else open
 
     with opener(path, 'rt', encoding='utf-8') as f:
@@ -69,7 +65,7 @@ def read_meta(path, wanted):
 def main(reviews, meta_path, out_dir, k=5, max_users=10000, seed=0):
     df, asin_by_idx = read_reviews(reviews)
     print('сырых взаимодействий:', len(df))
-    df = df.sort_values('ts').drop_duplicates(['u', 'i'], keep='first')  # один пользователь - один раз на айтем
+    df = df.sort_values('ts').drop_duplicates(['u', 'i'], keep='first')  
     df = k_core(df, k)
     users = df['u'].unique()
     if len(users) > max_users:
@@ -77,8 +73,7 @@ def main(reviews, meta_path, out_dir, k=5, max_users=10000, seed=0):
         df = k_core(df[df['u'].isin(keep_u)], k)
     wanted = {asin_by_idx[i] for i in df['i'].unique()}
     meta = read_meta(meta_path, wanted)
-    df = k_core(df[df['i'].map(lambda i: asin_by_idx[i] in meta)], k)  # только айтемы с описанием
-    # новые сквозные id: 1..N (так удобно для API)
+    df = k_core(df[df['i'].map(lambda i: asin_by_idx[i] in meta)], k)  
     df['user_id'] = pd.factorize(df['u'], sort=True)[0] + 1
     item_codes, item_uniques = pd.factorize(df['i'], sort=True)
     df['item_id'] = item_codes + 1
