@@ -28,7 +28,7 @@ def test_ndcg_second_place():
 
 
 def test_miss_gives_zero():
-    s = np.arange(20, dtype=float)             # самый высокий балл у фильма 19
+    s = np.arange(20, dtype=float)            
     r = evaluate(Dummy(s), pd.DataFrame({'u': [0], 'i': [0]}), K=3)
     assert r['HR@3'] == 0.0 and r['NDCG@3'] == 0.0
 
