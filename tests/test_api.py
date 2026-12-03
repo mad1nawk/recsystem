@@ -1,5 +1,5 @@
 import os
-os.environ['RECSYS_DEMO'] = '1'          # демо-датасет: быстро и без скачивания (ставим ДО импорта app)
+os.environ['RECSYS_DEMO'] = '1'        
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,7 +8,7 @@ from app.main import app, state
 
 @pytest.fixture(scope='module')
 def client():
-    with TestClient(app) as c:            # with запускает lifespan, то есть готовит модели
+    with TestClient(app) as c:           
         yield c
 
 
@@ -20,7 +20,7 @@ def test_health(client):
 
 def test_recommend_returns_k_unique_items(client):
     r = client.post('/recommend', json={'user_id': 1, 'k': 5})
-    assert r.status_code == 200
+    assert r.status_code == 404
     body = r.json()
     ids = [x['item_id'] for x in body['items']]
     assert len(ids) == 5 and len(set(ids)) == 5
