@@ -24,7 +24,6 @@ def build(df):
         'UserKNN': UserKNN(50).fit(df, nU, nI)
     }
 
-# 1. Подбор веса гибрида на validation
 models = build(train)
 pop_train = np.bincount(train['i'], minlength=nI) / len(train)
 val_sample = val.sample(min(1000, len(val)), random_state=0)
@@ -39,29 +38,27 @@ for a in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]:
         best_a, best = a, r[f'NDCG@{K}']
 print('best alpha =', best_a)
 
-# 2. Финал: переобучаем на train+val
 trainval = pd.concat([train, val], ignore_index=True)
 pop_tv = np.bincount(trainval['i'], minlength=nI) / len(trainval)
 final = build(trainval)
 final['Hybrid'] = Hybrid([final['ItemKNN'], final['Content']], [best_a, 1 - best_a],
                          fallback=final['Popular']).fit(trainval, nU, nI)
 
-# 3. Mini-HSTU с улучшенными параметрами
+#Mini-HSTU 
 from src.modern import MiniHSTURecommender
 
-# Улучшенные параметры
 hstu = MiniHSTURecommender(
-    d=128,           # минимум для 1985 items
-    heads=4,         # 128//4 = 32 dim на голову
-    layers=3,        # больше глубины
+    d=128,          
+    heads=4,        
+    layers=3,        
     max_len=50,
-    epochs=100,      # 150 может быть много с early stopping
+    epochs=100,   
     bs=64,
-    lr=3e-4,         # стандарт для transformer
-    warmup_epochs=5, # 10% от epochs
+    lr=3e-4,        
+    warmup_epochs=5,
     grad_clip=1.0,
-    dropout=0.1,     # не больше 0.2
-    patience=20      # 20 достаточно
+    dropout=0.1,     
+    patience=20      
 ).fit(train, nU, nI)
 
 print('HSTU val:', evaluate(hstu, val, K, pop_train))
@@ -74,7 +71,6 @@ print(table)
 table.to_csv('results.csv')
 json.dump(results, open('results.json', 'w'), indent=2)
 
-# 4. Качество по длине истории
 hist_len = trainval.groupby('u').size()
 bins = pd.cut(hist_len, [0, 5, 10, 20, 10 ** 6], labels=['<=5', '6-10', '11-20', '>20'])
 rows = []
