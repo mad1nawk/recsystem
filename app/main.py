@@ -12,7 +12,7 @@ state = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    state['svc'] = RecService()          # модели готовятся один раз при старте
+    state['svc'] = RecService()         
     yield
     state.clear()
 
@@ -57,7 +57,7 @@ def health():
 def recommend(req: RecRequest):
     svc = state['svc']
     items = svc.recommend(req.user_id, req.k, req.model)
-    if items is None:                    # холодный старт: новый пользователь получает Popular
+    if items is None:                  
         return RecResponse(user_id=req.user_id, model='popular', fallback=True,
                            version=svc.version, items=svc.popular(req.k))
     return RecResponse(user_id=req.user_id, model=req.model, fallback=False,
