@@ -6,7 +6,7 @@ GENRES = ['Rock', 'Pop', 'Jazz', 'Classical', 'Electronic']
 
 
 def make_demo_data(n_users=120, n_items=80, seed=0):
-    # маленький игрушечный датасет в том же формате, что и данные после prepare_amazon
+    # игрушечный датасет 
     rng = np.random.default_rng(seed)
     genre = rng.choice(GENRES, n_items)
     items = pd.DataFrame({'item_id': np.arange(1, n_items + 1),
