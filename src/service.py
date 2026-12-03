@@ -33,7 +33,7 @@ class RecService:
 
     def _top(self, scores, seen, k):
         s = np.asarray(scores, dtype=np.float64).copy()
-        s[seen] = -np.inf                              # не рекомендуем уже виденное
+        s[seen] = -np.inf                            
         k = min(k, len(s) - 1)
         top = np.argpartition(-s, k)[:k]
         top = top[np.argsort(-s[top])]
@@ -41,7 +41,7 @@ class RecService:
 
     def recommend(self, user_id, k=10, model='hybrid'):
         if user_id not in self.u2i:
-            return None                                # неизвестный пользователь: решает вызывающий код
+            return None                               
         u = self.u2i[user_id]
         m = self.models[model]
         return self._top(m.score(u), m.seen(u), k)
